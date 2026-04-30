@@ -33,7 +33,6 @@ let pool: Pool | null = null
 async function getConnection(): Promise<Pool> {
   if (pool) return pool
   pool = new Pool(dbConfig)
-  await pool.connect()
   return pool
 }
 
@@ -60,7 +59,7 @@ async function insertReturning<T extends Record<string, unknown>>(sql: string, p
   return result.rows[0]
 }
 
-async function authMiddleware(req: VercelRequest, res: VercelResponse, next: () => void) {
+async function authMiddleware(req: VercelRequest, res: VercelResponse, next: () => Promise<void>) {
   try {
     const token = req.headers.authorization?.replace('Bearer ', '')
     if (!token) {
@@ -68,17 +67,17 @@ async function authMiddleware(req: VercelRequest, res: VercelResponse, next: () 
     }
     
     jwt.verify(token, JWT_SECRET)
-    next()
+    await next()
   } catch {
     return res.status(401).json({ code: 401, message: 'token 无效或已过期' })
   }
 }
 
-app.get('/api/health', async (_req: VercelRequest, res: VercelResponse) => {
+app.get('/api/health', async (req: VercelRequest, res: VercelResponse) => {
   try {
     await getConnection()
     res.json({ status: 'ok', timestamp: new Date().toISOString() })
-  } catch {
+  } catch (err) {
     res.status(503).json({ status: 'error', message: '数据库连接失败' })
   }
 })
@@ -438,7 +437,7 @@ app.get('/api/members/export', async (req: VercelRequest, res: VercelResponse) =
       const members = await query('SELECT * FROM member_info ORDER BY generation, memberid')
 
       if (format === 'csv') {
-        const header = 'memberId,name,gender,generation,birthDate,deathDate,remark'
+        const header = 'memberid,name,gender,generation,birthdate,deathdate,remark'
         const rows = members.map(m => {
           const birthDate = m.birthdate || ''
           const deathDate = m.deathdate || ''
@@ -721,11 +720,8 @@ app.get('/api/system/statistics', async (req: VercelRequest, res: VercelResponse
   })
 })
 
-export default app
-
-export const config = {
-  api: {
-    bodyParser: true,
-    externalResolver: true,
-  },
+const handler = (req: VercelRequest, res: VercelResponse) => {
+  return app(req, res)
 }
+
+export default handler
