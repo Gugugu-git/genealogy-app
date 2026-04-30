@@ -1,0 +1,5 @@
+export { LoginPage } from './LoginPage'
+export { RegisterPage } from './RegisterPage'
+export { AuthGuard } from './AuthGuard'
+export { UserManagePage } from './UserManagePage'
+export { useAuthStore } from './store'

@@ -1,0 +1,5 @@
+export { DashboardPage } from './DashboardPage'
+export { LogManagePage } from './LogManagePage'
+export { LogDetail } from './LogDetail'
+export { BackupManagePage } from './BackupManagePage'
+export { SystemPage } from './SystemPage'

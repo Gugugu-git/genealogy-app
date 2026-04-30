@@ -1,0 +1,1 @@
+export { RelationManagePage } from './RelationManagePage'

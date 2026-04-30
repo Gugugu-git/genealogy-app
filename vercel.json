@@ -1,0 +1,10 @@
+{
+  "rewrites": [
+    { "source": "/api/(.*)", "destination": "/api/index.ts" }
+  ],
+  "build": {
+    "env": {
+      "NEXT_PUBLIC_API_URL": "/api"
+    }
+  }
+}
